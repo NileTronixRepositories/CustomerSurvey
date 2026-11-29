@@ -7,7 +7,7 @@ namespace CustomerSurvey.Application.Features.Auth.Command.SelectBranch
     {
         public Guid BranchAreaId { get; init; }
 
-        public string Email { get; init; } = string.Empty;
+        public string? Email { get; init; }
 
         public string? PhoneNumber { get; init; }
 

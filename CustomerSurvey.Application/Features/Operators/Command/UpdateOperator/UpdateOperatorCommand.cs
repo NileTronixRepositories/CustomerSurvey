@@ -15,7 +15,7 @@ namespace CustomerSurvey.Application.Features.Operators.Command.UpdateOperator
 
         public string? NameAr { get; init; }
 
-        public string Email { get; init; } = string.Empty;
+        public string? Email { get; init; }
 
         public string? PhoneNumber { get; init; }
     }

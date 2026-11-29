@@ -13,7 +13,7 @@ namespace CustomerSurvey.Domain.Identity
         private readonly List<UserRole> _userRoles = new();
 
         public string UserName { get; private set; } = string.Empty;
-        public string Email { get; private set; } = string.Empty;
+        public string? Email { get; private set; }
         public string NameEn { get; private set; } = string.Empty;
         public string? NameAr { get; private set; }
         public string? PhoneNumber { get; private set; }
@@ -36,9 +36,16 @@ namespace CustomerSurvey.Domain.Identity
         {
         }
 
+        private static string? NormalizeEmail(string? email)
+        {
+            return string.IsNullOrWhiteSpace(email)
+                ? null
+                : email.Trim().ToLowerInvariant();
+        }
+
         public static ApplicationUser Create(
             string userName,
-            string email,
+            string? email,
             string nameEn,
             string? nameAr,
             string? phoneNumber,
@@ -49,7 +56,7 @@ namespace CustomerSurvey.Domain.Identity
             return new ApplicationUser(Guid.NewGuid())
             {
                 UserName = userName.Trim(),
-                Email = email.Trim().ToLowerInvariant(),
+                Email = NormalizeEmail(email),
                 NameEn = nameEn.Trim(),
                 NameAr = string.IsNullOrWhiteSpace(nameAr) ? null : nameAr.Trim(),
                 PhoneNumber = string.IsNullOrWhiteSpace(phoneNumber) ? null : phoneNumber.Trim(),
@@ -65,13 +72,13 @@ namespace CustomerSurvey.Domain.Identity
         public static ApplicationUser CreateSeededSuperAdmin(
             Guid id,
             string userName,
-            string email,
+            string? email,
             string nameEn)
         {
             return new ApplicationUser(id)
             {
                 UserName = userName.Trim(),
-                Email = email.Trim().ToLowerInvariant(),
+                Email = NormalizeEmail(email),
                 NameEn = nameEn.Trim(),
                 NameAr = null,
                 PhoneNumber = null,
@@ -136,12 +143,12 @@ namespace CustomerSurvey.Domain.Identity
         public void UpdateProfile(
     string nameEn,
     string? nameAr,
-    string email,
+    string? email,
     string? phoneNumber)
         {
             NameEn = nameEn.Trim();
             NameAr = string.IsNullOrWhiteSpace(nameAr) ? null : nameAr.Trim();
-            Email = email.Trim();
+            Email = NormalizeEmail(email);
             PhoneNumber = string.IsNullOrWhiteSpace(phoneNumber) ? null : phoneNumber.Trim();
         }
     }

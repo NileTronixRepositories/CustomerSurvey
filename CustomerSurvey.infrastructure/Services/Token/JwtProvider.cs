@@ -25,7 +25,7 @@ namespace CustomerSurvey.infrastructure.Services.Token
 
         public Task<UserTokenDto> Generate(
             Guid userId,
-            string email,
+            string? email,
             string phoneNumber,
             IReadOnlyCollection<string> roleNames,
              CustomerSurvey.Domain.Enums.UserType userType,

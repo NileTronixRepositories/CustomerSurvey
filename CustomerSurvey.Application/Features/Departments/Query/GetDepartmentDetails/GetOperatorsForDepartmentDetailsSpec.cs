@@ -24,7 +24,7 @@ namespace CustomerSurvey.Application.Features.Departments.Query.GetDepartmentDet
                 NameEn = x.ApplicationUser.NameEn,
                 NameAr = x.ApplicationUser.NameAr,
                 UserName = x.ApplicationUser.UserName,
-                Email = x.ApplicationUser.Email ?? string.Empty,
+                Email = x.ApplicationUser.Email,
                 PhoneNumber = x.ApplicationUser.PhoneNumber
             });
         }

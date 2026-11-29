@@ -70,15 +70,6 @@ namespace CustomerSurvey.infrastructure.Seeders
                     $"Application user '{SeedConstants.SuperAdminSeed.UserName}' already exists with a different Id. Align seed ids before continuing.");
             }
 
-            var existsByEmail = await _applicationUserReadFromWrite.AnyAsync(
-                x => x.Email == SeedConstants.SuperAdminSeed.Email);
-
-            if (existsByEmail)
-            {
-                throw new InvalidOperationException(
-                    $"Application user email '{SeedConstants.SuperAdminSeed.Email}' already exists with a different Id. Align seed ids before continuing.");
-            }
-
             var superAdminUser = ApplicationUser.CreateSeededSuperAdmin(
                 id: SeedConstants.SuperAdminSeed.ApplicationUserId,
                 userName: SeedConstants.SuperAdminSeed.UserName,

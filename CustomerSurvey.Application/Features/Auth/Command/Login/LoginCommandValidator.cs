@@ -12,11 +12,11 @@ namespace CustomerSurvey.Application.Features.Auth.Command.Login
     {
         public LoginCommandValidator()
         {
-            RuleFor(x => x.UserNameOrEmail)
+            RuleFor(x => x.UserName)
                 .NotEmpty()
-                .WithMessage(ErrorMessage.Login_UserNameOrEmail_Required)
-                .MaximumLength(200)
-                .WithMessage(ErrorMessage.Login_UserNameOrEmail_MaxLength);
+                .WithMessage(ErrorMessage.Login_UserName_Required)
+                .MaximumLength(100)
+                .WithMessage(ErrorMessage.Login_UserName_MaxLength);
 
             RuleFor(x => x.Password)
                 .NotEmpty()

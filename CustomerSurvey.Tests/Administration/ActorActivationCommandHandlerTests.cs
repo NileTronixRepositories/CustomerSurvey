@@ -111,15 +111,16 @@ public sealed class ActorActivationCommandHandlerTests
     }
 
     [Fact]
-    public async Task CreateSuperAdmin_Fails_WhenEmailAlreadyExists()
+    public async Task CreateSuperAdmin_Succeeds_WhenEmailAlreadyExists()
     {
         var fixture = CreateSuperAdminFixture();
         fixture.Users.Add(CreateUser(DomainUserType.Operator, userName: "other", email: "admin2@company.com"));
 
         var result = await fixture.Handler.Handle(CreateSuperAdminCommand(), CancellationToken.None);
 
-        AssertError(result, "SuperAdmins.Create.DuplicateEmail");
-        Assert.Equal(0, fixture.UnitOfWork.SaveChangesCount);
+        Assert.True(result.IsSuccess);
+        Assert.Equal("admin2@company.com", result.Value.Email);
+        Assert.Equal(1, fixture.UnitOfWork.SaveChangesCount);
     }
 
     [Fact]

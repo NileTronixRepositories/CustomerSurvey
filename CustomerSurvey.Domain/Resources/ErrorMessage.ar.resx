@@ -366,11 +366,11 @@
   <data name="Login_UserHasNoRoles" xml:space="preserve">
     <value>المستخدم لا يمتلك أي أدوار.</value>
   </data>
-  <data name="Login_UserNameOrEmail_MaxLength" xml:space="preserve">
-    <value>اسم المستخدم أو البريد الإلكتروني يجب ألا يزيد عن 200 حرف.</value>
+  <data name="Login_UserName_MaxLength" xml:space="preserve">
+    <value>اسم المستخدم يجب ألا يزيد عن 100 حرف.</value>
   </data>
-  <data name="Login_UserNameOrEmail_Required" xml:space="preserve">
-    <value>اسم المستخدم أو البريد الإلكتروني مطلوب.</value>
+  <data name="Login_UserName_Required" xml:space="preserve">
+    <value>اسم المستخدم مطلوب.</value>
   </data>
   <data name="UpdateBranch_Address_MaxLength" xml:space="preserve">
     <value>عنوان الفرع يجب ألا يزيد عن 500 حرف.</value>

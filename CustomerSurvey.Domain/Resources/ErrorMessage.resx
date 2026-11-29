@@ -366,11 +366,11 @@
   <data name="Login_UserHasNoRoles" xml:space="preserve">
     <value>User has no assigned roles.</value>
   </data>
-  <data name="Login_UserNameOrEmail_MaxLength" xml:space="preserve">
-    <value>Username or email must not exceed 200 characters.</value>
+  <data name="Login_UserName_MaxLength" xml:space="preserve">
+    <value>Username must not exceed 100 characters.</value>
   </data>
-  <data name="Login_UserNameOrEmail_Required" xml:space="preserve">
-    <value>Username or email is required.</value>
+  <data name="Login_UserName_Required" xml:space="preserve">
+    <value>Username is required.</value>
   </data>
   <data name="UpdateBranch_Address_MaxLength" xml:space="preserve">
     <value>Branch address must not exceed 500 characters.</value>

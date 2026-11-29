@@ -10,13 +10,13 @@ namespace CustomerSurvey.Application.Features.Auth.Command.Login
 {
     internal sealed class GetApplicationUserForLoginSpec : Specification<ApplicationUser>
     {
-        public GetApplicationUserForLoginSpec(string userNameOrEmail)
+        public GetApplicationUserForLoginSpec(string userName)
         {
-            var value = userNameOrEmail.Trim();
+            var value = userName.Trim();
 
             AddCriteria(x =>
                 x.IsActive &&
-                (x.UserName == value || x.Email == value));
+                x.UserName == value);
         }
     }
 }

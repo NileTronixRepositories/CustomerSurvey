@@ -18,7 +18,7 @@ internal sealed class FlagOfficerDetailsSpec : Specification<FlagOfficer, FlagOf
         {
             var search = query.SearchText.Trim();
             AddCriteria(x => x.ApplicationUser.UserName.Contains(search) ||
-                x.ApplicationUser.Email.Contains(search) ||
+                (x.ApplicationUser.Email != null && x.ApplicationUser.Email.Contains(search)) ||
                 x.ApplicationUser.NameEn.Contains(search) ||
                 (x.ApplicationUser.NameAr != null && x.ApplicationUser.NameAr.Contains(search)) ||
                 x.Department.NameEn.Contains(search) ||

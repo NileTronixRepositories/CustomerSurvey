@@ -18,6 +18,6 @@ namespace CustomerSurvey.Application.Features.Departments.Command.CreateDepartme
 
         public string UserName { get; init; } = string.Empty;
 
-        public string Email { get; init; } = string.Empty;
+        public string? Email { get; init; }
     }
 }

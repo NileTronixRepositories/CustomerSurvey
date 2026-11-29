@@ -10,7 +10,7 @@ namespace CustomerSurvey.Application.Features.Auth.Command.Login
 {
     public sealed record LoginCommand : ICommand<UserTokenDto>
     {
-        public string UserNameOrEmail { get; init; } = string.Empty;
+        public string UserName { get; init; } = string.Empty;
         public string Password { get; init; } = string.Empty;
     }
 }

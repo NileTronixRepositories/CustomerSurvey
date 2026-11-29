@@ -4603,20 +4603,20 @@ namespace CustomerSurvey.Domain.Resources {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Username or email must not exceed 200 characters..
+        ///   Looks up a localized string similar to Username must not exceed 100 characters..
         /// </summary>
-        public static string Login_UserNameOrEmail_MaxLength {
+        public static string Login_UserName_MaxLength {
             get {
-                return ResourceManager.GetString("Login_UserNameOrEmail_MaxLength", resourceCulture);
+                return ResourceManager.GetString("Login_UserName_MaxLength", resourceCulture);
             }
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Username or email is required..
+        ///   Looks up a localized string similar to Username is required..
         /// </summary>
-        public static string Login_UserNameOrEmail_Required {
+        public static string Login_UserName_Required {
             get {
-                return ResourceManager.GetString("Login_UserNameOrEmail_Required", resourceCulture);
+                return ResourceManager.GetString("Login_UserName_Required", resourceCulture);
             }
         }
 

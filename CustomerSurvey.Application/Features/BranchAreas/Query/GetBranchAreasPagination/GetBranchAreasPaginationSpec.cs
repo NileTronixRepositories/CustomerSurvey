@@ -17,7 +17,7 @@ namespace CustomerSurvey.Application.Features.BranchAreas.Query.GetBranchAreasPa
 
         public string UserName { get; init; } = string.Empty;
 
-        public string Email { get; init; } = string.Empty;
+        public string? Email { get; init; }
 
         public string? PhoneNumber { get; init; }
 
@@ -39,7 +39,7 @@ namespace CustomerSurvey.Application.Features.BranchAreas.Query.GetBranchAreasPa
                     x.ApplicationUser.NameEn.Contains(searchText) ||
                     (x.ApplicationUser.NameAr != null && x.ApplicationUser.NameAr.Contains(searchText)) ||
                     x.ApplicationUser.UserName.Contains(searchText) ||
-                    x.ApplicationUser.Email.Contains(searchText) ||
+                    (x.ApplicationUser.Email != null && x.ApplicationUser.Email.Contains(searchText)) ||
                     (x.ApplicationUser.PhoneNumber != null && x.ApplicationUser.PhoneNumber.Contains(searchText)));
             }
 

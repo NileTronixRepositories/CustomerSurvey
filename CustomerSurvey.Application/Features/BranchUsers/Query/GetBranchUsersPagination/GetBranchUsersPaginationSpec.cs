@@ -19,7 +19,7 @@ namespace CustomerSurvey.Application.Features.BranchUsers.Query.GetBranchUsersPa
 
         public string UserName { get; init; } = string.Empty;
 
-        public string Email { get; init; } = string.Empty;
+        public string? Email { get; init; }
 
         public string? PhoneNumber { get; init; }
 
@@ -74,7 +74,7 @@ namespace CustomerSurvey.Application.Features.BranchUsers.Query.GetBranchUsersPa
                 NameEn = x.ApplicationUser.NameEn,
                 NameAr = x.ApplicationUser.NameAr,
                 UserName = x.ApplicationUser.UserName,
-                Email = x.ApplicationUser.Email ?? string.Empty,
+                Email = x.ApplicationUser.Email,
                 PhoneNumber = x.ApplicationUser.PhoneNumber,
                 IsActive = x.ApplicationUser.IsActive,
                 CreatedByApplicationUserId = x.CreatedByApplicationUserId,

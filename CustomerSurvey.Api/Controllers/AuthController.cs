@@ -29,7 +29,7 @@ namespace CustomerSurvey.Api.Controllers
         {
             var command = new LoginCommand
             {
-                UserNameOrEmail = request.UserNameOrEmail,
+                UserName = request.UserName,
                 Password = request.Password
             };
 

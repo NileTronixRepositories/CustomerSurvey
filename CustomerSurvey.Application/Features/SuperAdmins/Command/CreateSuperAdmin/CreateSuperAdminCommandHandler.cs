@@ -78,25 +78,16 @@ namespace CustomerSurvey.Application.Features.SuperAdmins.Command.CreateSuperAdm
             }
 
             var normalizedUserName = request.UserName.Trim();
-            var normalizedEmail = request.Email.Trim().ToLowerInvariant();
 
-            var duplicateUsers = await _applicationUserReadRepository.ListAsync(
-                new GetApplicationUserByUserNameOrEmailSpec(normalizedUserName, normalizedEmail),
+            var existingUser = await _applicationUserReadRepository.FirstOrDefaultAsync(
+                new GetApplicationUserByUserNameSpec(normalizedUserName),
                 cancellationToken);
 
-            if (duplicateUsers.Any(x => x.UserName == normalizedUserName))
+            if (existingUser is not null)
             {
                 return Result<CreateSuperAdminResponse>.Fail(new Error(
                     Code: "SuperAdmins.Create.DuplicateUserName",
                     Message: ErrorMessage.CreateSuperAdmin_UserName_AlreadyExists,
-                    Type: ErrorType.Validation));
-            }
-
-            if (duplicateUsers.Any(x => x.Email == normalizedEmail))
-            {
-                return Result<CreateSuperAdminResponse>.Fail(new Error(
-                    Code: "SuperAdmins.Create.DuplicateEmail",
-                    Message: ErrorMessage.CreateSuperAdmin_Email_AlreadyExists,
                     Type: ErrorType.Validation));
             }
 
@@ -126,7 +117,7 @@ namespace CustomerSurvey.Application.Features.SuperAdmins.Command.CreateSuperAdm
 
             var applicationUser = ApplicationUser.Create(
                 userName: normalizedUserName,
-                email: normalizedEmail,
+                email: request.Email,
                 nameEn: request.NameEn,
                 nameAr: request.NameAr,
                 phoneNumber: request.PhoneNumber,

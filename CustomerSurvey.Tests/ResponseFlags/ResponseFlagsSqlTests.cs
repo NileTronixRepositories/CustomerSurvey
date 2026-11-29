@@ -462,14 +462,14 @@ public sealed class ResponseFlagsSqlTests
             store.Read<SuperAdmin>(), store.Read<BranchAdmin>(), store.Read<BranchUser>(), store.Read<BranchArea>(),
             store.Read<BranchAreaBranch>(), store.Read<DepartmentAdmin>(), store.Read<Operator>(), store.Read<FlagOfficer>(),
             jwt, Options.Create(new PasswordPolicyOptions()));
-        var credentials = new LoginCommand { UserNameOrEmail = local.UserName, Password = Password };
+        var credentials = new LoginCommand { UserName = local.UserName, Password = Password };
         Assert.True((await login.Handle(credentials, default)).IsSuccess);
         Assert.Equal(FlagAccess.ResponseFlagsView, Assert.Single(jwt.Permissions));
         var orphan = NewUser(UserType.FlagOfficer, actor);
         store.Db.Add(orphan);
         await store.Db.SaveChangesAsync();
         Assert.Equal("Auth.Login.ActorProfileNotFound", Assert.Single((await login.Handle(
-            credentials with { UserNameOrEmail = orphan.UserName }, default)).Errors).Code);
+            credentials with { UserName = orphan.UserName }, default)).Errors).Code);
 
         var status = new ChangeFlagOfficerHandler(store.Scope(departmentUser.Id), store.Read<FlagOfficer>(),
             store.Read<ApplicationUser>(), store.Unit);
@@ -496,7 +496,7 @@ public sealed class ResponseFlagsSqlTests
             new PasswordHasher<ApplicationUser>().HashPassword(null!, Password), type, actor);
     }
 
-    private sealed class FlagStore(PlatformWriteDbContext db, ApplicationUser admin, Department department, Department otherDepartment)
+    internal sealed class FlagStore(PlatformWriteDbContext db, ApplicationUser admin, Department department, Department otherDepartment)
         : IAsyncDisposable
     {
         public PlatformWriteDbContext Db => db;
@@ -514,7 +514,7 @@ public sealed class ResponseFlagsSqlTests
         public ResponseFlagQueryHandlers Queries(FlagOfficerAccess access) => new(access, Read<SurveyResponse>(), Read<SurveyResponseFlag>(),
             new AuthorizedResponseDetailsReader(Read<SurveyResponse>(), Read<SurveyAnswer>(), Read<SurveyResponseCustomInputValue>(), Read<QuestionOption>()));
 
-        public Task<BuildingBlock.Domain.Results.Result<FlagOfficerChange>> CreateOfficer(Guid actor, Guid? departmentId)
+        public Task<BuildingBlock.Domain.Results.Result<FlagOfficerProfileChange>> CreateOfficer(Guid actor, Guid? departmentId)
         {
             var handler = new CreateFlagOfficerHandler(Scope(actor), Read<Department>(), Read<ApplicationUser>(), Read<Role>(),
                 Write<ApplicationUser>(), Write<FlagOfficer>(), Write<UserRole>(), Unit);
@@ -573,7 +573,7 @@ public sealed class ResponseFlagsSqlTests
     private sealed class CapturingJwt : IJwtProvider
     {
         public IReadOnlyCollection<string> Permissions { get; private set; } = [];
-        public Task<UserTokenDto> Generate(Guid userId, string email, string phoneNumber,
+        public Task<UserTokenDto> Generate(Guid userId, string? email, string phoneNumber,
             IReadOnlyCollection<string> roleNames, UserType userType, IReadOnlyCollection<string> permissions,
             Guid? activeBranchId = null, CancellationToken cancellationToken = default)
         {

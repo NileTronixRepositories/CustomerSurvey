@@ -115,7 +115,6 @@ namespace CustomerSurvey.Application.Features.BranchAreas.Command.CreateBranchAr
             }
 
             var normalizedUserName = request.UserName.Trim();
-            var normalizedEmail = request.Email.Trim().ToLowerInvariant();
 
             var userNameExists = await _applicationUserReadRepository.AnyAsync(
                 x => x.UserName == normalizedUserName,
@@ -126,18 +125,6 @@ namespace CustomerSurvey.Application.Features.BranchAreas.Command.CreateBranchAr
                 return Result<CreateBranchAreaResponse>.Fail(new Error(
                     Code: "BranchAreas.Create.UserNameAlreadyExists",
                     Message: ErrorMessage.CreateBranchArea_UserName_AlreadyExists,
-                    Type: ErrorType.Validation));
-            }
-
-            var emailExists = await _applicationUserReadRepository.AnyAsync(
-                x => x.Email == normalizedEmail,
-                cancellationToken);
-
-            if (emailExists)
-            {
-                return Result<CreateBranchAreaResponse>.Fail(new Error(
-                    Code: "BranchAreas.Create.EmailAlreadyExists",
-                    Message: ErrorMessage.CreateBranchArea_Email_AlreadyExists,
                     Type: ErrorType.Validation));
             }
 
@@ -157,7 +144,7 @@ namespace CustomerSurvey.Application.Features.BranchAreas.Command.CreateBranchAr
 
             var applicationUser = ApplicationUser.Create(
                 userName: normalizedUserName,
-                email: normalizedEmail,
+                email: request.Email,
                 nameEn: request.NameEn,
                 nameAr: request.NameAr,
                 phoneNumber: request.PhoneNumber,

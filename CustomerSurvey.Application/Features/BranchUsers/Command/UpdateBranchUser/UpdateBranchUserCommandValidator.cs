@@ -29,12 +29,11 @@ namespace CustomerSurvey.Application.Features.BranchUsers.Command.UpdateBranchUs
                 .When(x => !string.IsNullOrWhiteSpace(x.NameAr));
 
             RuleFor(x => x.Email)
-                .NotEmpty()
-                .WithMessage(ErrorMessage.UpdateBranchUser_Email_Required)
                 .MaximumLength(200)
                 .WithMessage(ErrorMessage.UpdateBranchUser_Email_MaxLength)
                 .EmailAddress()
-                .WithMessage(ErrorMessage.UpdateBranchUser_Email_Invalid);
+                .WithMessage(ErrorMessage.UpdateBranchUser_Email_Invalid)
+                .When(x => !string.IsNullOrWhiteSpace(x.Email));
 
             RuleFor(x => x.PhoneNumber)
                 .MaximumLength(50)

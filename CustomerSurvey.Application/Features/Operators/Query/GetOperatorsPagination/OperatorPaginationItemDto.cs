@@ -26,7 +26,7 @@ namespace CustomerSurvey.Application.Features.Operators.Query.GetOperatorsPagina
 
         public string UserName { get; init; } = string.Empty;
 
-        public string Email { get; init; } = string.Empty;
+        public string? Email { get; init; }
 
         public string? PhoneNumber { get; init; }
 

@@ -111,8 +111,6 @@ namespace CustomerSurvey.Application.Features.BranchUsers.Command.UpdateBranchUs
                     Type: ErrorType.Validation));
             }
 
-            var normalizedEmail = request.Email.Trim();
-
             //var userNameExists = await _applicationUserReadRepository.AnyAsync(
             //    x => x.Id != request.ApplicationUserId && x.UserName == normalizedUserName,
             //    cancellationToken);
@@ -125,22 +123,10 @@ namespace CustomerSurvey.Application.Features.BranchUsers.Command.UpdateBranchUs
             //        Type: ErrorType.Validation));
             //}
 
-            var emailExists = await _applicationUserReadRepository.AnyAsync(
-                x => x.Id != request.ApplicationUserId && x.Email == normalizedEmail,
-                cancellationToken);
-
-            if (emailExists)
-            {
-                return Result<UpdateBranchUserResponse>.Fail(new Error(
-                    Code: "BranchUsers.Update.EmailAlreadyExists",
-                    Message: ErrorMessage.UpdateBranchUser_Email_AlreadyExists,
-                    Type: ErrorType.Validation));
-            }
-
             applicationUser.UpdateProfile(
                 nameEn: request.NameEn,
                 nameAr: request.NameAr,
-                email: normalizedEmail,
+                email: request.Email,
                 phoneNumber: request.PhoneNumber);
 
             _applicationUserWriteRepository.Update(applicationUser);
@@ -155,7 +141,7 @@ namespace CustomerSurvey.Application.Features.BranchUsers.Command.UpdateBranchUs
                 NameEn = applicationUser.NameEn,
                 NameAr = applicationUser.NameAr,
                 UserName = applicationUser.UserName,
-                Email = applicationUser.Email ?? string.Empty,
+                Email = applicationUser.Email,
                 PhoneNumber = applicationUser.PhoneNumber,
                 IsActive = applicationUser.IsActive
             });
