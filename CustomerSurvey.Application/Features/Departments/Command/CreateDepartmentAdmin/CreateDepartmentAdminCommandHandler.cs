@@ -110,7 +110,6 @@ namespace CustomerSurvey.Application.Features.Departments.Command.CreateDepartme
             }
 
             var normalizedUserName = request.UserName.Trim();
-            var normalizedEmail = request.Email.Trim();
 
             var userNameExists = await _applicationUserReadRepository.AnyAsync(
                 x => x.UserName == normalizedUserName,
@@ -121,18 +120,6 @@ namespace CustomerSurvey.Application.Features.Departments.Command.CreateDepartme
                 return Result<CreateDepartmentAdminResponse>.Fail(new Error(
                     Code: "DepartmentAdmins.Create.UserNameAlreadyExists",
                     Message: ErrorMessage.CreateDepartmentAdmin_UserName_AlreadyExists,
-                    Type: ErrorType.Validation));
-            }
-
-            var emailExists = await _applicationUserReadRepository.AnyAsync(
-                x => x.Email == normalizedEmail,
-                cancellationToken);
-
-            if (emailExists)
-            {
-                return Result<CreateDepartmentAdminResponse>.Fail(new Error(
-                    Code: "DepartmentAdmins.Create.EmailAlreadyExists",
-                    Message: ErrorMessage.CreateDepartmentAdmin_Email_AlreadyExists,
                     Type: ErrorType.Validation));
             }
 
@@ -155,7 +142,7 @@ namespace CustomerSurvey.Application.Features.Departments.Command.CreateDepartme
             var applicationUser = ApplicationUser.Create(
                 userName: normalizedUserName,
                 passwordHash: passwordHash,
-                email: normalizedEmail,
+                email: request.Email,
                 phoneNumber: request.PhoneNumber,
                 nameEn: request.NameEn,
                 nameAr: request.NameAr,
@@ -193,7 +180,7 @@ namespace CustomerSurvey.Application.Features.Departments.Command.CreateDepartme
                 DepartmentId = departmentAdmin.DepartmentId,
                 NameEn = applicationUser.NameEn,
                 UserName = applicationUser.UserName,
-                Email = applicationUser.Email ?? string.Empty
+                Email = applicationUser.Email
             };
 
             return Result<CreateDepartmentAdminResponse>.Ok(response);

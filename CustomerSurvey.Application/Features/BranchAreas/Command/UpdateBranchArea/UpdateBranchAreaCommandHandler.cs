@@ -66,24 +66,10 @@ namespace CustomerSurvey.Application.Features.BranchAreas.Command.UpdateBranchAr
                     Type: ErrorType.NotFound));
             }
 
-            var normalizedEmail = request.Email.Trim().ToLowerInvariant();
-
-            var emailExists = await _applicationUserReadRepository.AnyAsync(
-                x => x.Id != applicationUser.Id && x.Email == normalizedEmail,
-                cancellationToken);
-
-            if (emailExists)
-            {
-                return Result<UpdateBranchAreaResponse>.Fail(new Error(
-                    Code: "BranchAreas.Update.EmailAlreadyExists",
-                    Message: ErrorMessage.CreateBranchArea_Email_AlreadyExists,
-                    Type: ErrorType.Validation));
-            }
-
             applicationUser.UpdateProfile(
                 nameEn: request.NameEn,
                 nameAr: request.NameAr,
-                email: normalizedEmail,
+                email: request.Email,
                 phoneNumber: request.PhoneNumber);
 
             _applicationUserWriteRepository.Update(applicationUser);

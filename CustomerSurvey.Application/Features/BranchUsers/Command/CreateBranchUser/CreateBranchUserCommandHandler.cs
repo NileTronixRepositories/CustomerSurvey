@@ -92,7 +92,6 @@ namespace CustomerSurvey.Application.Features.BranchUsers.Command.CreateBranchUs
             }
 
             var normalizedUserName = request.UserName.Trim();
-            var normalizedEmail = request.Email.Trim();
 
             var userNameExists = await _applicationUserReadRepository.AnyAsync(
                 x => x.UserName == normalizedUserName,
@@ -103,18 +102,6 @@ namespace CustomerSurvey.Application.Features.BranchUsers.Command.CreateBranchUs
                 return Result<CreateBranchUserResponse>.Fail(new Error(
                     Code: "BranchUsers.Create.UserNameAlreadyExists",
                     Message: ErrorMessage.CreateBranchUser_UserName_AlreadyExists,
-                    Type: ErrorType.Validation));
-            }
-
-            var emailExists = await _applicationUserReadRepository.AnyAsync(
-                x => x.Email == normalizedEmail,
-                cancellationToken);
-
-            if (emailExists)
-            {
-                return Result<CreateBranchUserResponse>.Fail(new Error(
-                    Code: "BranchUsers.Create.EmailAlreadyExists",
-                    Message: ErrorMessage.CreateBranchUser_Email_AlreadyExists,
                     Type: ErrorType.Validation));
             }
 
@@ -151,7 +138,7 @@ namespace CustomerSurvey.Application.Features.BranchUsers.Command.CreateBranchUs
             var applicationUser = ApplicationUser.Create(
                 userName: normalizedUserName,
                 passwordHash: passwordHash,
-                email: normalizedEmail,
+                email: request.Email,
                 phoneNumber: request.PhoneNumber,
                 nameEn: request.NameEn,
                 nameAr: request.NameAr,
@@ -186,7 +173,7 @@ namespace CustomerSurvey.Application.Features.BranchUsers.Command.CreateBranchUs
                 NameEn = applicationUser.NameEn,
                 NameAr = applicationUser.NameAr,
                 UserName = applicationUser.UserName,
-                Email = applicationUser.Email ?? string.Empty,
+                Email = applicationUser.Email,
                 PhoneNumber = applicationUser.PhoneNumber,
                 Roles = roles
                     .Select(x => new CreateBranchUserRoleResponse

@@ -35,12 +35,11 @@ namespace CustomerSurvey.Application.Features.Branches.Command.CreateBranchAdmin
                 .WithMessage(ErrorMessage.CreateBranchAdmin_UserName_MaxLength);
 
             RuleFor(x => x.Email)
-                .NotEmpty()
-                .WithMessage(ErrorMessage.CreateBranchAdmin_Email_Required)
                 .MaximumLength(200)
                 .WithMessage(ErrorMessage.CreateBranchAdmin_Email_MaxLength)
                 .EmailAddress()
-                .WithMessage(ErrorMessage.CreateBranchAdmin_Email_Invalid);
+                .WithMessage(ErrorMessage.CreateBranchAdmin_Email_Invalid)
+                .When(x => !string.IsNullOrWhiteSpace(x.Email));
 
             RuleFor(x => x.PhoneNumber)
                 .MaximumLength(50)

@@ -35,12 +35,11 @@ namespace CustomerSurvey.Application.Features.Departments.Command.CreateDepartme
                 .WithMessage(ErrorMessage.CreateDepartmentAdmin_UserName_MaxLength);
 
             RuleFor(x => x.Email)
-                .NotEmpty()
-                .WithMessage(ErrorMessage.CreateDepartmentAdmin_Email_Required)
                 .MaximumLength(200)
                 .WithMessage(ErrorMessage.CreateDepartmentAdmin_Email_MaxLength)
                 .EmailAddress()
-                .WithMessage(ErrorMessage.CreateDepartmentAdmin_Email_Invalid);
+                .WithMessage(ErrorMessage.CreateDepartmentAdmin_Email_Invalid)
+                .When(x => !string.IsNullOrWhiteSpace(x.Email));
 
             RuleFor(x => x.PhoneNumber)
                 .MaximumLength(50)

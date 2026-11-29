@@ -116,15 +116,15 @@ public sealed class ResponseFlagValidationTests
         var create = new CreateFlagOfficerCommand(Guid.NewGuid(), "officer", "TestPassword123", profile);
         var update = new UpdateFlagOfficerCommand(Guid.NewGuid(), profile);
         var handlerCalls = 0;
-        Task<Result<FlagOfficerChange>> Persist(CancellationToken ct)
+        Task<Result<FlagOfficerProfileChange>> Persist(CancellationToken ct)
         {
             handlerCalls++;
-            return Task.FromResult(Result<FlagOfficerChange>.Ok(new(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), true)));
+            return Task.FromResult(Result<FlagOfficerProfileChange>.Ok(new(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), true, profile.Email)));
         }
 
-        var createResult = await new ValidationBehavior<CreateFlagOfficerCommand, Result<FlagOfficerChange>>(
+        var createResult = await new ValidationBehavior<CreateFlagOfficerCommand, Result<FlagOfficerProfileChange>>(
             [new CreateFlagOfficerValidator()]).Handle(create, Persist, default);
-        var updateResult = await new ValidationBehavior<UpdateFlagOfficerCommand, Result<FlagOfficerChange>>(
+        var updateResult = await new ValidationBehavior<UpdateFlagOfficerCommand, Result<FlagOfficerProfileChange>>(
             [new UpdateFlagOfficerValidator()]).Handle(update, Persist, default);
 
         Assert.Equal(accepted, createResult.IsSuccess);

@@ -122,7 +122,6 @@ namespace CustomerSurvey.Application.Features.Operators.Command.CreateOperator
             }
 
             var normalizedUserName = request.UserName.Trim();
-            var normalizedEmail = request.Email.Trim();
 
             var userNameExists = await _applicationUserReadRepository.AnyAsync(
                 x => x.UserName == normalizedUserName,
@@ -133,18 +132,6 @@ namespace CustomerSurvey.Application.Features.Operators.Command.CreateOperator
                 return Result<CreateOperatorResponse>.Fail(new Error(
                     Code: "Operators.Create.UserNameAlreadyExists",
                     Message: ErrorMessage.CreateOperator_UserName_AlreadyExists,
-                    Type: ErrorType.Validation));
-            }
-
-            var emailExists = await _applicationUserReadRepository.AnyAsync(
-                x => x.Email == normalizedEmail,
-                cancellationToken);
-
-            if (emailExists)
-            {
-                return Result<CreateOperatorResponse>.Fail(new Error(
-                    Code: "Operators.Create.EmailAlreadyExists",
-                    Message: ErrorMessage.CreateOperator_Email_AlreadyExists,
                     Type: ErrorType.Validation));
             }
 
@@ -175,7 +162,7 @@ namespace CustomerSurvey.Application.Features.Operators.Command.CreateOperator
             var applicationUser = ApplicationUser.Create(
                 userName: normalizedUserName,
                 passwordHash: passwordHash,
-                email: normalizedEmail,
+                email: request.Email,
                 phoneNumber: request.PhoneNumber,
                 nameEn: request.NameEn,
                 nameAr: request.NameAr,
@@ -205,7 +192,7 @@ namespace CustomerSurvey.Application.Features.Operators.Command.CreateOperator
                 DepartmentId = operatorProfile.DepartmentId,
                 NameEn = applicationUser.NameEn,
                 UserName = applicationUser.UserName,
-                Email = applicationUser.Email ?? string.Empty
+                Email = applicationUser.Email
             };
 
             return Result<CreateOperatorResponse>.Ok(response);

@@ -40,10 +40,10 @@ All administration routes require an active SuperAdmin or DepartmentAdmin profil
 
 | Method and route | Permission | Request and response |
 | --- | --- | --- |
-| `POST /api/flag-officers` | `FlagOfficers.Create` | Send `departmentId?`, `userName`, `password`, `nameEn`, `nameAr?`, `email`, and `phoneNumber?` (up to 30 characters). Returns `flagOfficerId`, `applicationUserId`, `departmentId`, and `isActive`. |
+| `POST /api/flag-officers` | `FlagOfficers.Create` | Send `departmentId?`, `userName`, `password`, `nameEn`, `nameAr?`, `email?`, and `phoneNumber?` (up to 30 characters). Accounts can share an email. Returns `flagOfficerId`, `applicationUserId`, `departmentId`, `isActive`, and the normalized `email` as a string or `null`. |
 | `GET /api/flag-officers` | `FlagOfficers.ViewAll` | Supports `pageNumber`, `pageSize`, `orderSort`, `searchText`, and optional `departmentId`. Returns paginated profiles. |
 | `GET /api/flag-officers/{flagOfficerId}` | `FlagOfficers.ViewDetails` | Returns the profile, Department, active state, creator ID, creation timestamp, and assigned capability roles. |
-| `PUT /api/flag-officers/{flagOfficerId}` | `FlagOfficers.Update` | Send `nameEn`, `nameAr?`, `email`, and `phoneNumber?` (up to 30 characters). Returns the same fields as creation. |
+| `PUT /api/flag-officers/{flagOfficerId}` | `FlagOfficers.Update` | Send `nameEn`, `nameAr?`, `email?`, and `phoneNumber?` (up to 30 characters). Omit `email` or send `null`, an empty string, or whitespace to clear it. Returns the same fields as creation. |
 | `PUT /api/flag-officers/{flagOfficerId}/deactivate` | `FlagOfficers.Deactivate` | Returns the same fields as creation with `isActive=false`. |
 | `PUT /api/flag-officers/{flagOfficerId}/restore` | `FlagOfficers.Restore` | Returns the same fields as creation with `isActive=true`. |
 | `GET /api/flag-officers/roles-selection` | `FlagOfficers.AssignRoles` | Returns the four capability roles with `roleId`, `name`, and `permission`. |

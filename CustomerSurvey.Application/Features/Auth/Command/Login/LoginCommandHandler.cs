@@ -96,10 +96,8 @@ namespace CustomerSurvey.Application.Features.Auth.Command.Login
             LoginCommand request,
             CancellationToken cancellationToken)
         {
-            var userNameOrEmail = request.UserNameOrEmail.Trim();
-
             var user = await _applicationUserReadRepository.FirstOrDefaultAsync(
-                new GetApplicationUserForLoginSpec(userNameOrEmail),
+                new GetApplicationUserForLoginSpec(request.UserName),
                 cancellationToken);
 
             if (user is null)
@@ -165,7 +163,7 @@ namespace CustomerSurvey.Application.Features.Auth.Command.Login
 
             var token = await _jwtProvider.Generate(
                 userId: user.Id,
-                email: user.Email ?? string.Empty,
+                email: user.Email,
                 phoneNumber: user.PhoneNumber ?? string.Empty,
                 roleNames: roleNames,
                 userType: user.UserType,

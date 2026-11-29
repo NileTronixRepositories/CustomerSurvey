@@ -17,48 +17,45 @@ internal sealed class CreateFlagOfficerHandler(
     IWriteRepository<ApplicationUser> userWriter,
     IWriteRepository<FlagOfficer> officerWriter,
     IWriteRepository<UserRole> roleWriter,
-    IUnitOfWork unitOfWork) : ICommandHandler<CreateFlagOfficerCommand, FlagOfficerChange>
+    IUnitOfWork unitOfWork) : ICommandHandler<CreateFlagOfficerCommand, FlagOfficerProfileChange>
 {
-    public async Task<Result<FlagOfficerChange>> Handle(CreateFlagOfficerCommand request, CancellationToken ct)
+    public async Task<Result<FlagOfficerProfileChange>> Handle(CreateFlagOfficerCommand request, CancellationToken ct)
     {
         var scope = await scopeResolver.ResolveAsync(ct);
         if (scope.IsFailure)
-            return Result<FlagOfficerChange>.Fail(scope.Errors);
+            return Result<FlagOfficerProfileChange>.Fail(scope.Errors);
 
         if (request.DepartmentId is { } requestedDepartment && !scope.Value.Includes(requestedDepartment))
-            return Result<FlagOfficerChange>.Fail(FlagOfficerAdministrationScopeResolver.Forbidden);
+            return Result<FlagOfficerProfileChange>.Fail(FlagOfficerAdministrationScopeResolver.Forbidden);
 
         if ((scope.Value.DepartmentId ?? request.DepartmentId) is not { } departmentId)
-            return Result<FlagOfficerChange>.Fail(new Error(
+            return Result<FlagOfficerProfileChange>.Fail(new Error(
                 "FlagOfficers.DepartmentRequired", "A department is required.", ErrorType.Validation));
 
         if (!await departments.AnyAsync(x => x.Id == departmentId && x.IsActive, ct))
-            return Result<FlagOfficerChange>.Fail(new Error(
+            return Result<FlagOfficerProfileChange>.Fail(new Error(
                 "FlagOfficers.DepartmentNotFound", "Active department not found.", ErrorType.NotFound));
 
         var userName = request.UserName.Trim();
-        var email = request.Profile.Email.Trim().ToLowerInvariant();
         if (await users.AnyAsync(x => x.UserName == userName, ct))
-            return Result<FlagOfficerChange>.Fail(new Error(
+            return Result<FlagOfficerProfileChange>.Fail(new Error(
                 "FlagOfficers.UserNameAlreadyExists", "The username already exists.", ErrorType.Validation));
-        if (await users.AnyAsync(x => x.Email == email, ct))
-            return Result<FlagOfficerChange>.Fail(FlagOfficerErrors.DuplicateEmail);
 
         var role = await roles.GetByPropertyAsync(x => x.IsSystemRole && x.Name == FlagAccess.FlagOfficerRole, ct);
         if (role is null)
-            return Result<FlagOfficerChange>.Fail(new Error(
+            return Result<FlagOfficerProfileChange>.Fail(new Error(
                 "FlagOfficers.RoleNotFound", "Flag Officer role not found.", ErrorType.NotFound));
 
         var actorId = scope.Value.ApplicationUserId;
         var hash = new PasswordHasher<ApplicationUser>().HashPassword(null!, request.Password);
-        var user = ApplicationUser.Create(userName, email, request.Profile.NameEn, request.Profile.NameAr,
+        var user = ApplicationUser.Create(userName, request.Profile.Email, request.Profile.NameEn, request.Profile.NameAr,
             request.Profile.PhoneNumber, hash, UserType.FlagOfficer, actorId);
         var officer = FlagOfficer.Create(user.Id, departmentId, actorId);
         await userWriter.AddAsync(user, ct);
         await officerWriter.AddAsync(officer, ct);
         await roleWriter.AddAsync(UserRole.Create(user.Id, role.Id, actorId), ct);
         await unitOfWork.SaveChangesAsync(ct);
-        return Result<FlagOfficerChange>.Ok(new(officer.Id, user.Id, departmentId, user.IsActive));
+        return Result<FlagOfficerProfileChange>.Ok(new(officer.Id, user.Id, departmentId, user.IsActive, user.Email));
     }
 }
 
@@ -67,45 +64,39 @@ internal sealed class ChangeFlagOfficerHandler(
     IWriteReadRepository<FlagOfficer> officers,
     IWriteReadRepository<ApplicationUser> users,
     IUnitOfWork unitOfWork) :
-    ICommandHandler<UpdateFlagOfficerCommand, FlagOfficerChange>,
+    ICommandHandler<UpdateFlagOfficerCommand, FlagOfficerProfileChange>,
     ICommandHandler<DeactivateFlagOfficerCommand, FlagOfficerChange>,
     ICommandHandler<RestoreFlagOfficerCommand, FlagOfficerChange>
 {
-    public Task<Result<FlagOfficerChange>> Handle(UpdateFlagOfficerCommand request, CancellationToken ct)
+    public Task<Result<FlagOfficerProfileChange>> Handle(UpdateFlagOfficerCommand request, CancellationToken ct)
         => ChangeAsync(request.FlagOfficerId, request.Profile, null, ct);
 
     public Task<Result<FlagOfficerChange>> Handle(DeactivateFlagOfficerCommand request, CancellationToken ct)
-        => ChangeAsync(request.FlagOfficerId, null, false, ct);
+        => ChangeStatusAsync(request.FlagOfficerId, false, ct);
 
     public Task<Result<FlagOfficerChange>> Handle(RestoreFlagOfficerCommand request, CancellationToken ct)
-        => ChangeAsync(request.FlagOfficerId, null, true, ct);
+        => ChangeStatusAsync(request.FlagOfficerId, true, ct);
 
-    private async Task<Result<FlagOfficerChange>> ChangeAsync(
+    private async Task<Result<FlagOfficerProfileChange>> ChangeAsync(
         Guid officerId, FlagOfficerProfile? profile, bool? isActive, CancellationToken ct)
     {
         var scope = await scopeResolver.ResolveAsync(ct);
         if (scope.IsFailure)
-            return Result<FlagOfficerChange>.Fail(scope.Errors);
+            return Result<FlagOfficerProfileChange>.Fail(scope.Errors);
 
         var officer = await officers.GetByPropertyAsync(x => x.Id == officerId, ct);
         if (officer is null)
-            return Result<FlagOfficerChange>.Fail(FlagOfficerErrors.NotFound);
+            return Result<FlagOfficerProfileChange>.Fail(FlagOfficerErrors.NotFound);
         if (!scope.Value.Includes(officer.DepartmentId))
-            return Result<FlagOfficerChange>.Fail(FlagOfficerAdministrationScopeResolver.Forbidden);
+            return Result<FlagOfficerProfileChange>.Fail(FlagOfficerAdministrationScopeResolver.Forbidden);
 
         var user = await users.GetByPropertyTrackedAsync(
             x => x.Id == officer.ApplicationUserId && x.UserType == UserType.FlagOfficer, ct);
         if (user is null)
-            return Result<FlagOfficerChange>.Fail(FlagOfficerErrors.NotFound);
+            return Result<FlagOfficerProfileChange>.Fail(FlagOfficerErrors.NotFound);
 
         if (profile is not null)
-        {
-            var email = profile.Email.Trim().ToLowerInvariant();
-            if (await users.AnyAsync(x => x.Id != user.Id && x.Email == email, ct))
-                return Result<FlagOfficerChange>.Fail(FlagOfficerErrors.DuplicateEmail);
-
-            user.UpdateProfile(profile.NameEn, profile.NameAr, email, profile.PhoneNumber);
-        }
+            user.UpdateProfile(profile.NameEn, profile.NameAr, profile.Email, profile.PhoneNumber);
 
         if (isActive == true)
             user.Activate();
@@ -113,7 +104,17 @@ internal sealed class ChangeFlagOfficerHandler(
             user.Deactivate();
 
         await unitOfWork.SaveChangesAsync(ct);
-        return Result<FlagOfficerChange>.Ok(new(officer.Id, user.Id, officer.DepartmentId, user.IsActive));
+        return Result<FlagOfficerProfileChange>.Ok(new(officer.Id, user.Id, officer.DepartmentId, user.IsActive, user.Email));
+    }
+
+    private async Task<Result<FlagOfficerChange>> ChangeStatusAsync(Guid officerId, bool isActive, CancellationToken ct)
+    {
+        var result = await ChangeAsync(officerId, null, isActive, ct);
+        if (result.IsFailure)
+            return Result<FlagOfficerChange>.Fail(result.Errors);
+
+        var change = result.Value;
+        return Result<FlagOfficerChange>.Ok(new(change.FlagOfficerId, change.ApplicationUserId, change.DepartmentId, change.IsActive));
     }
 }
 
@@ -198,6 +199,4 @@ internal sealed class SetOperatorFlagSubmissionHandler(
 internal static class FlagOfficerErrors
 {
     public static readonly Error NotFound = new("FlagOfficers.NotFound", "Flag Officer not found.", ErrorType.NotFound);
-    public static readonly Error DuplicateEmail = new(
-        "FlagOfficers.EmailAlreadyExists", "The email address already exists.", ErrorType.Validation);
 }

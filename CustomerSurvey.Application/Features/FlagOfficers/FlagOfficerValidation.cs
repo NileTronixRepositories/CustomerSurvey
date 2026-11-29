@@ -8,7 +8,10 @@ internal sealed class FlagOfficerProfileValidator : AbstractValidator<FlagOffice
     {
         RuleFor(x => x.NameEn).NotEmpty().MaximumLength(200);
         RuleFor(x => x.NameAr).MaximumLength(200);
-        RuleFor(x => x.Email).NotEmpty().MaximumLength(200).EmailAddress();
+        RuleFor(x => x.Email)
+            .MaximumLength(200)
+            .EmailAddress()
+            .When(x => !string.IsNullOrWhiteSpace(x.Email));
         RuleFor(x => x.PhoneNumber).MaximumLength(30);
     }
 }

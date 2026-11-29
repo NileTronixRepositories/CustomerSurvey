@@ -56,6 +56,6 @@ public sealed class FlagOfficersController(ISender sender) : ControllerBase
 }
 
 public sealed record CreateFlagOfficerRequest(
-    Guid? DepartmentId, string UserName, string Password, string NameEn, string? NameAr, string Email, string? PhoneNumber);
+    Guid? DepartmentId, string UserName, string Password, string NameEn, string? NameAr, string? Email, string? PhoneNumber);
 
 public sealed record AssignFlagOfficerRolesRequest(IReadOnlyCollection<Guid> RoleIds);

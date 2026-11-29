@@ -113,24 +113,10 @@ namespace CustomerSurvey.Application.Features.Operators.Command.UpdateOperator
                     Type: ErrorType.NotFound));
             }
 
-            var normalizedEmail = request.Email.Trim();
-
-            var emailExists = await _applicationUserReadRepository.AnyAsync(
-                x => x.Email == normalizedEmail && x.Id != applicationUser.Id,
-                cancellationToken);
-
-            if (emailExists)
-            {
-                return Result<UpdateOperatorResponse>.Fail(new Error(
-                    Code: "Operators.Update.EmailAlreadyExists",
-                    Message: ErrorMessage.UpdateOperator_Email_AlreadyExists,
-                    Type: ErrorType.Validation));
-            }
-
             applicationUser.UpdateProfile(
                 nameEn: request.NameEn,
                 nameAr: request.NameAr,
-                email: normalizedEmail,
+                email: request.Email,
                 phoneNumber: request.PhoneNumber);
 
             _applicationUserWriteRepository.Update(applicationUser);
@@ -144,7 +130,7 @@ namespace CustomerSurvey.Application.Features.Operators.Command.UpdateOperator
                 DepartmentId = operatorProfile.DepartmentId,
                 NameEn = applicationUser.NameEn,
                 NameAr = applicationUser.NameAr,
-                Email = applicationUser.Email ?? string.Empty,
+                Email = applicationUser.Email,
                 PhoneNumber = applicationUser.PhoneNumber
             };
 

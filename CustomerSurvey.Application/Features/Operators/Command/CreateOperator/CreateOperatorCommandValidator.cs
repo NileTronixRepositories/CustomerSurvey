@@ -35,12 +35,11 @@ namespace CustomerSurvey.Application.Features.Operators.Command.CreateOperator
                 .WithMessage(ErrorMessage.CreateOperator_UserName_MaxLength);
 
             RuleFor(x => x.Email)
-                .NotEmpty()
-                .WithMessage(ErrorMessage.CreateOperator_Email_Required)
                 .MaximumLength(200)
                 .WithMessage(ErrorMessage.CreateOperator_Email_MaxLength)
                 .EmailAddress()
-                .WithMessage(ErrorMessage.CreateOperator_Email_Invalid);
+                .WithMessage(ErrorMessage.CreateOperator_Email_Invalid)
+                .When(x => !string.IsNullOrWhiteSpace(x.Email));
 
             RuleFor(x => x.PhoneNumber)
                 .MaximumLength(50)

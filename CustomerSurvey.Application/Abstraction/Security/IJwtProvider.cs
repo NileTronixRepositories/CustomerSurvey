@@ -12,7 +12,7 @@ namespace CustomerSurvey.Application.Abstraction.Security
     {
         Task<UserTokenDto> Generate(
       Guid userId,
-      string email,
+      string? email,
       string phoneNumber,
       IReadOnlyCollection<string> roleNames,
       UserType userType,

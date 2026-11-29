@@ -31,12 +31,11 @@ namespace CustomerSurvey.Application.Features.BranchUsers.Command.CreateBranchUs
                 .WithMessage(ErrorMessage.CreateBranchUser_UserName_MaxLength);
 
             RuleFor(x => x.Email)
-                .NotEmpty()
-                .WithMessage(ErrorMessage.CreateBranchUser_Email_Required)
                 .MaximumLength(200)
                 .WithMessage(ErrorMessage.CreateBranchUser_Email_MaxLength)
                 .EmailAddress()
-                .WithMessage(ErrorMessage.CreateBranchUser_Email_Invalid);
+                .WithMessage(ErrorMessage.CreateBranchUser_Email_Invalid)
+                .When(x => !string.IsNullOrWhiteSpace(x.Email));
 
             RuleFor(x => x.PhoneNumber)
                 .MaximumLength(50)

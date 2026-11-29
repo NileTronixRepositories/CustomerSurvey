@@ -21,7 +21,7 @@ namespace CustomerSurvey.infrastructure.Configurations
                 .HasMaxLength(100);
 
             builder.Property(x => x.Email)
-                .IsRequired()
+                .IsRequired(false)
                 .HasMaxLength(200);
 
             builder.Property(x => x.NameEn)
@@ -58,8 +58,7 @@ namespace CustomerSurvey.infrastructure.Configurations
             builder.HasIndex(x => x.UserName)
                 .IsUnique();
 
-            builder.HasIndex(x => x.Email)
-                .IsUnique();
+            builder.HasIndex(x => x.Email);
 
             builder.HasMany(x => x.UserRoles)
                 .WithOne(x => x.ApplicationUser)

@@ -29,12 +29,11 @@ namespace CustomerSurvey.Application.Features.Operators.Command.UpdateOperator
                 .When(x => !string.IsNullOrWhiteSpace(x.NameAr));
 
             RuleFor(x => x.Email)
-                .NotEmpty()
-                .WithMessage(ErrorMessage.UpdateOperator_Email_Required)
                 .MaximumLength(200)
                 .WithMessage(ErrorMessage.UpdateOperator_Email_MaxLength)
                 .EmailAddress()
-                .WithMessage(ErrorMessage.UpdateOperator_Email_Invalid);
+                .WithMessage(ErrorMessage.UpdateOperator_Email_Invalid)
+                .When(x => !string.IsNullOrWhiteSpace(x.Email));
 
             RuleFor(x => x.PhoneNumber)
                 .MaximumLength(50)

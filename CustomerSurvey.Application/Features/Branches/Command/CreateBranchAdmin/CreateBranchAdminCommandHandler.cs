@@ -120,7 +120,6 @@ namespace CustomerSurvey.Application.Features.Branches.Command.CreateBranchAdmin
             }
 
             var normalizedUserName = request.UserName.Trim();
-            var normalizedEmail = request.Email.Trim();
 
             var userNameExists = await _applicationUserReadRepository.AnyAsync(
                 x => x.UserName == normalizedUserName,
@@ -131,18 +130,6 @@ namespace CustomerSurvey.Application.Features.Branches.Command.CreateBranchAdmin
                 return Result<CreateBranchAdminResponse>.Fail(new Error(
                     Code: "BranchAdmins.Create.UserNameAlreadyExists",
                     Message: ErrorMessage.CreateBranchAdmin_UserName_AlreadyExists,
-                    Type: ErrorType.Validation));
-            }
-
-            var emailExists = await _applicationUserReadRepository.AnyAsync(
-                x => x.Email == normalizedEmail,
-                cancellationToken);
-
-            if (emailExists)
-            {
-                return Result<CreateBranchAdminResponse>.Fail(new Error(
-                    Code: "BranchAdmins.Create.EmailAlreadyExists",
-                    Message: ErrorMessage.CreateBranchAdmin_Email_AlreadyExists,
                     Type: ErrorType.Validation));
             }
 
@@ -197,7 +184,7 @@ namespace CustomerSurvey.Application.Features.Branches.Command.CreateBranchAdmin
                 BranchId = branchAdmin.BranchId,
                 NameEn = applicationUser.NameEn,
                 UserName = applicationUser.UserName,
-                Email = applicationUser.Email ?? string.Empty
+                Email = applicationUser.Email
             };
 
             return Result<CreateBranchAdminResponse>.Ok(response);
